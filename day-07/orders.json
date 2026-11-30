@@ -1,0 +1,88 @@
+[
+  {
+    "order_id": 101,
+    "placed_at": "2026-11-01T10:15:00Z",
+    "status": "delivered",
+    "customer": {"id": "C001", "name": "Asha", "city": "Pune", "tier": "gold"},
+    "items": [
+      {"sku": "A1", "name": "Wireless Mouse", "qty": 2, "price": 250.0},
+      {"sku": "B7", "name": "Mechanical Keyboard", "qty": 1, "price": 3499.0,
+       "addons": [{"code": "GIFTWRAP", "price": 49.0}]}
+    ],
+    "tags": ["express", "gift"],
+    "discount": null
+  },
+  {
+    "order_id": 102,
+    "placed_at": "2026-11-02T08:00:00Z",
+    "status": "cancelled",
+    "customer": {"id": "C002", "name": "Ravi", "city": "Mumbai"},
+    "items": [],
+    "tags": []
+  },
+  {
+    "order_id": 103,
+    "placed_at": "2026-11-03T19:45:00Z",
+    "status": "shipped",
+    "customer": {"id": "C003", "name": "Meera", "city": "Bengaluru", "tier": "silver"},
+    "items": [
+      {"sku": "C2", "name": "USB-C Hub", "qty": "two", "price": 1299.0},
+      {"sku": "A1", "name": "Wireless Mouse", "qty": 1, "price": 250.0}
+    ],
+    "tags": ["express"],
+    "discount": 50
+  },
+  {
+    "order_id": 104,
+    "placed_at": "2026-11-04 14:30:00",
+    "status": "delivered",
+    "customer": {"id": "C004", "name": "Karan", "city": "Delhi", "tier": "gold", "phone": null},
+    "items": [
+      {"sku": "D9", "name": "27-inch Monitor", "qty": 1, "price": 15999.0}
+    ],
+    "tags": ["bulky"],
+    "discount": 500
+  },
+  {
+    "order_id": 105,
+    "placed_at": "2026-11-05T11:00:00Z",
+    "status": "delivered",
+    "customer": {"id": "C001", "name": "Asha", "city": "Pune", "tier": "gold"},
+    "items": [
+      {"sku": "E3", "name": "Laptop Stand", "qty": 1, "price": 1499.0,
+       "addons": [{"code": "GIFTWRAP", "price": 49.0}, {"code": "EXT_WARRANTY", "price": 299.0}]},
+      {"sku": "F1", "name": "Webcam", "qty": 1, "price": 2799.0},
+      {"sku": "A1", "name": "Wireless Mouse", "qty": 3, "price": 250.0}
+    ],
+    "tags": ["gift", "repeat-customer"],
+    "discount": 100
+  },
+  {
+    "order_id": 106,
+    "placed_at": "2026-11-06T09:20:00Z",
+    "status": "shipped",
+    "Customer": {"id": "C005", "name": "Arjun", "city": "Mumbai", "tier": "silver"},
+    "items": [
+      {"sku": "B7", "name": "Mechanical Keyboard", "qty": 1, "price": 3499.0}
+    ],
+    "tags": []
+  },
+  {
+    "order_id": 107,
+    "placed_at": "2026-11-07T16:05:00Z",
+    "status": "delivered",
+    "customer": {"id": "C006", "name": "Sneha", "city": "Hyderabad"},
+    "items": [
+      {"sku": "G4", "name": "Desk Lamp", "qty": 2, "price": "499.00"}
+    ],
+    "tags": ["express"],
+    "discount": null
+  },
+  {
+    "order_id": 108,
+    "placed_at": "2026-11-08T12:40:00Z",
+    "status": "pending",
+    "customer": {"id": "C007", "name": "Vikram", "city": "Pune", "tier": "bronze"},
+    "tags": ["pre-order"]
+  }
+]
