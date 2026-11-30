@@ -7,7 +7,7 @@ Snowflake keeps storage and compute separate. The data sits in storage and you p
 - Warehouse sizes go X-Small, Small, Medium... each size up is roughly double the speed and double the credits per hour. X-Small is enough for this
 - **Auto-suspend** turns the warehouse off after N seconds idle, **auto-resume** turns it back on when a query comes. My `MY_FIRST_WH` is X-Small with auto-suspend 60s
 
-One thing I got wrong: I ran `CREATE WAREHOUSE IF NOT EXISTS COMPUTE_WH ... AUTO_SUSPEND = 60` but COMPUTE_WH already existed from the trial, so nothing changed and it is still on 300s. `IF NOT EXISTS` never changes an existing object, you need `ALTER WAREHOUSE` for that.
+One thing I got wrong: I ran `CREATE WAREHOUSE IF NOT EXISTS COMPUTE_WH ... AUTO_SUSPEND = 60` but COMPUTE_WH already existed from the trial, so nothing changed and it stayed on 300s. `IF NOT EXISTS` never changes an existing object, you need `ALTER WAREHOUSE` for that. Fixed it with `ALTER WAREHOUSE COMPUTE_WH SET AUTO_SUSPEND = 60;`, now both my warehouses suspend after 60s.
 
 ## Loading with a stage and COPY INTO
 
