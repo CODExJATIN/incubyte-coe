@@ -34,6 +34,16 @@ def load_batch_file(connection, path):
         )
         """
     )
+    connection.execute(
+        """
+        create or replace table daily_revenue as
+        select cast(timezone('UTC', o.placed_at) as date) as order_date, sum(l.qty * l.price) as revenue
+        from orders o
+        join order_lines l on l.order_id = o.order_id
+        where o.status <> 'cancelled'
+        group by order_date
+        """
+    )
 
 
 def stage_batch(connection, orders):
