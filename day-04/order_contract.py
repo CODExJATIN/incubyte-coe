@@ -3,7 +3,9 @@ class ContractViolation(Exception):
 
 
 def check_contract(orders):
-    for order in orders:
+    for position, order in enumerate(orders, start=1):
+        if not is_non_blank_text(order.get("order_id")):
+            raise ContractViolation(f"order number {position} in the file: order_id {order.get('order_id')!r} is missing or blank")
         for item in order.get("items") or []:
             if not is_non_blank_text(item.get("sku")):
                 raise ContractViolation(f"order {order['order_id']}: sku {item.get('sku')!r} is not a non-blank text")

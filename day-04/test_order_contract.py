@@ -68,3 +68,17 @@ def test_rejects_a_line_without_a_text_sku(line):
 
     with pytest.raises(ContractViolation, match="order 1003.*sku"):
         check_contract(orders)
+
+
+@pytest.mark.parametrize(
+    "order",
+    [
+        pytest.param({"items": []}, id="no-order-id"),
+        pytest.param({"order_id": None, "items": []}, id="null-order-id"),
+        pytest.param({"order_id": "", "items": []}, id="empty-order-id"),
+        pytest.param({"order_id": "  ", "items": []}, id="blank-order-id"),
+    ],
+)
+def test_rejects_an_order_without_an_order_id(order):
+    with pytest.raises(ContractViolation, match="order_id"):
+        check_contract([order])
