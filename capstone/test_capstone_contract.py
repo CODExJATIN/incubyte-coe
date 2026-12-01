@@ -36,3 +36,19 @@ def test_rejects_a_timestamp_that_is_not_iso_with_a_timezone(field, timestamp):
 
     with pytest.raises(ContractViolation, match=f"order 2001.*{field}"):
         check_contract([order])
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        pytest.param("refunded", id="unknown"),
+        pytest.param("Delivered", id="wrong-case"),
+        pytest.param("", id="empty"),
+        pytest.param(None, id="null"),
+    ],
+)
+def test_rejects_a_status_that_is_not_an_accepted_value(status):
+    order = {"order_id": 2001, "placed_at": "2026-11-20T09:10:00Z", "updated_at": "2026-11-20T09:10:00Z", "status": status}
+
+    with pytest.raises(ContractViolation, match="order 2001.*status"):
+        check_contract([order])
