@@ -22,13 +22,22 @@ def load_orders(connection, orders):
         line_rows.extend(lines)
     load_table(connection, "orders", order_rows, ORDER_TYPES)
     load_table(connection, "order_lines", line_rows, LINE_TYPES)
+    lines_read = sum(len(order.get("items") or []) for order in orders)
+    return {
+        "orders_read": len(orders),
+        "orders_loaded": len(order_rows),
+        "orders_skipped": len(orders) - len(order_rows),
+        "lines_read": lines_read,
+        "lines_loaded": len(line_rows),
+        "lines_skipped": lines_read - len(line_rows),
+    }
 
 
 def load_orders_file(connection, path):
     with open(path) as file:
         orders = json.load(file)
     check_contract(orders)
-    load_orders(connection, orders)
+    return load_orders(connection, orders)
 
 
 def reconcile(connection):

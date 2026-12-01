@@ -117,3 +117,35 @@ def test_the_tables_from_the_sample_file_pass_every_data_check(db):
     assert unexpected_values(db, "orders", "channel", ["web", "mobile", "store"]) == []
     assert null_rows(db, "order_lines", "order_id") == 0
     assert null_rows(db, "order_lines", "sku") == 0
+
+
+def test_reports_every_order_and_line_read_as_either_loaded_or_skipped(db):
+    orders = [
+        {"order_id": "1001", "items": [{"sku": "A1", "qty": 2}, {"sku": "A2", "qty": 1}]},
+        {"order_id": "1002", "items": [{"sku": "B7", "qty": 1}]},
+        {"order_id": "1001", "items": [{"sku": "A9", "qty": 5}]},
+    ]
+
+    report = load_orders(db, orders)
+
+    assert report == {
+        "orders_read": 3,
+        "orders_loaded": 2,
+        "orders_skipped": 1,
+        "lines_read": 4,
+        "lines_loaded": 3,
+        "lines_skipped": 1,
+    }
+
+
+def test_the_sample_file_loads_every_order_and_line_it_reads(db):
+    report = load_orders_file(db, SAMPLE_ORDERS_JSON)
+
+    assert report == {
+        "orders_read": 5,
+        "orders_loaded": 5,
+        "orders_skipped": 0,
+        "lines_read": 4,
+        "lines_loaded": 4,
+        "lines_skipped": 0,
+    }
