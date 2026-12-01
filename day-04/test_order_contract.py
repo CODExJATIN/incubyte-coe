@@ -82,3 +82,10 @@ def test_rejects_a_line_without_a_text_sku(line):
 def test_rejects_an_order_without_an_order_id(order):
     with pytest.raises(ContractViolation, match="order_id"):
         check_contract([order])
+
+
+def test_rejects_a_line_with_no_qty():
+    orders = [{"order_id": "1003", "items": [{"sku": "C2"}]}]
+
+    with pytest.raises(ContractViolation, match="order 1003.*qty"):
+        check_contract(orders)
