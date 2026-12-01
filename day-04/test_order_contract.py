@@ -8,3 +8,16 @@ def test_rejects_a_quantity_that_is_not_a_whole_number():
 
     with pytest.raises(ContractViolation, match="order 1003.*qty"):
         check_contract(orders)
+
+
+@pytest.mark.parametrize(
+    "order",
+    [
+        pytest.param({"order_id": "1001", "items": [{"sku": "A1", "qty": 2}]}, id="normal"),
+        pytest.param({"order_id": "1004", "items": []}, id="empty-items"),
+        pytest.param({"order_id": "1005"}, id="no-items-field"),
+        pytest.param({"order_id": "1007", "items": None}, id="null-items"),
+    ],
+)
+def test_accepts_an_order_that_keeps_to_the_contract(order):
+    check_contract([order])
