@@ -107,3 +107,23 @@ FROM ORDERS n
 FULL OUTER JOIN ORDERS BEFORE (STATEMENT => '<first_merge_query_id>') o
     ON n.order_id = o.order_id
 ORDER BY order_id;
+
+TRUNCATE TABLE ORDERS_STAGE;
+COPY INTO ORDERS_STAGE FROM @ORDERS_BLOB FILES=('orders_batch_late.csv');
+
+SELECT * FROM ORDERS_STAGE ORDER BY order_id;
+
+MERGE INTO ORDERS t
+USING ORDERS_STAGE s
+    ON t.order_id = s.order_id
+WHEN MATCHED AND s.updated_at > t.updated_at THEN UPDATE SET
+    customer   = s.customer,
+    order_date = s.order_date,
+    amount     = s.amount,
+    updated_at = s.updated_at
+WHEN NOT MATCHED THEN INSERT
+    (order_id, customer, order_date, amount, updated_at)
+VALUES
+    (s.order_id, s.customer, s.order_date, s.amount, s.updated_at);
+
+SELECT * FROM ORDERS ORDER BY order_id;

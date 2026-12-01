@@ -47,7 +47,13 @@ To do: target table with batch 1, staging table with `orders_batch2.csv` (1001 d
 
 To do: add a schedule trigger, publish it, see a run in Monitor, then deactivate it.
 
-Late file: `orders_batch_late.csv` has an older version of 1002 (`updated_at` 2025-01-14) plus new order 1007. Expected after loading it: 1002 stays 149.50, 1007 added, 7 rows.
+Late file: `orders_batch_late.csv` has an older version of 1002 (`updated_at` 2025-01-14) plus new order 1007. My batch 2 MERGE would have put 1002 back to the old 120.00, because it updates on any difference. Changed the matched condition to `s.updated_at > t.updated_at`, so only a newer row can update. Result: 1 inserted, 0 updated, 7 rows, 1002 stays 149.50 and 1007 added. This one condition also skips exact duplicates, and it only works if the source has a trustworthy `updated_at`.
+
+## Cleanup before committing `day8.sql`
+
+- the SAS token in the stage `CREDENTIALS` is replaced with `<SAS_TOKEN>`, same as Day 7
+- the first MERGE's query id in the Time Travel query is replaced with `<first_merge_query_id>`, it changes every run, get it from the `QUERY_HISTORY` query just above it
+- the second MERGE is in the file right after `CREATE ... CLONE`, so the `MINUS` check actually compares before and after a rerun
 
 ## Reflection: what would break if my load was not idempotent
 
