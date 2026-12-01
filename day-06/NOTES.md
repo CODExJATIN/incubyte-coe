@@ -34,6 +34,20 @@ Set operators on the newsletter tables: UNION 5, UNION ALL 7, INTERSECT 1, EXCEP
 
 Mistakes I made while rewriting: joined `customer_id` to `order_id` (0 rows and no error), and used `COUNT(amount)` when I wanted `SUM`.
 
+### The rewritten queries in Snowflake
+
+Joins on `CUSTOMER` and `ORDERS`: inner, left, full outer, the anti join as `LEFT JOIN ... WHERE O.ORDER_ID IS NULL` and as `NOT EXISTS`, the semi join as `EXISTS`, delivered revenue by city, and `COUNT_IF` / `SUM(IFF(...))` instead of `FILTER`.
+
+![Joins, part 1](screenshots/joins-1.png)
+
+![Joins, part 2 and the SALES table](screenshots/joins-2-and-sales-table.png)
+
+Window functions on `SALES` (city, month, revenue): city total and percent of city, `ROW_NUMBER` / `RANK` / `DENSE_RANK` for Pune, running total, `LAG` for the change from last month, a 3 month moving average with `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`, and the best month per city with `QUALIFY`.
+
+![Window functions, part 1](screenshots/window-functions-1.png)
+
+![Window functions, part 2](screenshots/window-functions-2.png)
+
 ## Query history
 
 - my Day 2 queries ran on `COMPUTE_WH`, the load on `MY_FIRST_WH`, all X-Small
