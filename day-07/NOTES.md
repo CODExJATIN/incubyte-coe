@@ -57,7 +57,31 @@ Also the full Day 4 loader crashes on this file: DuckDB can't put `"two"` into a
 
 Snowflake keeps old versions of a table for the retention period (1 day by default on Standard). You can query the table as it was with `AT (OFFSET => -60)` or `BEFORE (STATEMENT => '<query id>')` and put it back with `INSERT OVERWRITE` or a `CLONE`. `UNDROP TABLE` brings back a dropped table. So a bad load or a wrong update can be undone without a backup.
 
-Exercise (wrong update + restore) still to do.
+### Exercise: wrong update and restore
+
+I missed this exercise on Day 7 and finished it on Dec 1, after going back through my submissions.
+
+**Before**: ORDERS had 8 rows, 4 delivered, 2 shipped, 1 cancelled, 1 pending.
+
+![Before](screenshots/time-travel-1-before.png)
+
+**The wrong update**: the plan was to mark only order 108 as delivered, but I ran the UPDATE with no WHERE. Snowflake gave no error and no warning, and all 8 orders became `delivered`. The only clue is the rows updated count.
+
+![The wrong update](screenshots/time-travel-2-bad-update.png)
+![After the wrong update](screenshots/time-travel-3-after-bad-update.png)
+
+**Restore**: I read the old version of the table with `AT(OFFSET => ...)` and joined it back to ORDERS on `order_id`, setting `status` from the old version.
+
+![First try with -300](screenshots/time-travel-4-offset-300.png)
+![With -600](screenshots/time-travel-5-offset-600.png)
+
+My first try was `OFFSET => -300` (5 minutes back), which wasn't far enough back to land before the wrong update, so I used `-60*10` (10 minutes). That's the weak spot of `OFFSET`: it counts back from *now*, so the longer you wait, the further back you have to go, and it's a guess. `BEFORE(STATEMENT => '<query id>')` points at the exact bad UPDATE, so it doesn't matter when you run it.
+
+**After**: back to 4 delivered, 2 shipped, 1 cancelled, 1 pending, matching the before screenshot row for row.
+
+![Restored](screenshots/time-travel-6-restored.png)
+
+I only restored `status`, because that was the only column the bad UPDATE touched. If I didn't know what got changed, the safer way is to put back the whole table: `INSERT OVERWRITE INTO ORDERS SELECT * FROM ORDERS BEFORE(STATEMENT => ...)`, or `CLONE` the old version and `SWAP` it in.
 
 ## AI
 
