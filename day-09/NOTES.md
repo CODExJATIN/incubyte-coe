@@ -78,7 +78,21 @@ Duplicates are still skipped (first wins, could be a resend, Day 8 showed you ne
 
 ## Git workflow and CI
 
-TODO after the PR: branch, PR link, CI run, the deliberate break and the blocked merge, with screenshots.
+Day 9 work is on the branch `day-09-data-tests`, PR: https://github.com/CODExJATIN/incubyte-coe/pull/1
+
+`master` has a ruleset that requires the `pytest` check to pass before a PR can merge.
+
+### The deliberate break
+
+To check that CI actually protects `master`, I pushed a small believable bug: `value > 0` became `value >= 0` in `is_positive_whole_number`, so `qty: 0` gets through the contract. `test_rejects_a_quantity_below_one[zero]` failed on both runs (push and pull_request) and the merge button got disabled:
+
+![CI failed and merge blocked](screenshots/ci-1-merge-blocked.png)
+
+Then I put `value > 0` back in the next commit. Both runs went green and the merge button came back:
+
+![CI passed and merge allowed](screenshots/ci-2-merge-allowed.png)
+
+The point: a test only protects `master` if something forces it to run and stops the merge when it fails. Without the ruleset, the red check is just a warning anyone can merge past.
 
 `.github/workflows/tests.yml` runs on every push and pull request: fresh Ubuntu machine, `uv sync --frozen` installs Python 3.14 and exactly the versions in `uv.lock`, then `pytest -v`. `--frozen` fails if the lock file doesn't match `pyproject.toml`, so CI never runs different versions than my laptop.
 
