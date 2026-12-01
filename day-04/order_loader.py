@@ -4,7 +4,7 @@ from order_contract import check_contract
 from order_splitter import split_order
 from table_loader import load_table
 
-ORDER_TYPES = {"order_id": "VARCHAR", "customer.name": "VARCHAR", "customer.email": "VARCHAR"}
+ORDER_TYPES = {"order_id": "VARCHAR", "customer.name": "VARCHAR", "customer.email": "VARCHAR", "channel": "VARCHAR"}
 LINE_TYPES = {"order_id": "VARCHAR", "sku": "VARCHAR", "qty": "INTEGER"}
 
 

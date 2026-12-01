@@ -3,6 +3,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from data_checks import duplicate_values, null_rows, unexpected_values
 from order_contract import ContractViolation
 from order_loader import load_orders, load_orders_file, reconcile
 
@@ -106,3 +107,13 @@ def test_loads_nothing_when_the_file_breaks_the_contract(db, tmp_path):
         load_orders_file(db, path)
 
     assert db.execute("select count(*) from information_schema.tables").fetchone()[0] == 0
+
+
+def test_the_tables_from_the_sample_file_pass_every_data_check(db):
+    load_orders_file(db, SAMPLE_ORDERS_JSON)
+
+    assert null_rows(db, "orders", "order_id") == 0
+    assert duplicate_values(db, "orders", "order_id") == []
+    assert unexpected_values(db, "orders", "channel", ["web", "mobile", "store"]) == []
+    assert null_rows(db, "order_lines", "order_id") == 0
+    assert null_rows(db, "order_lines", "sku") == 0
