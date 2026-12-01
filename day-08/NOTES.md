@@ -70,7 +70,14 @@ Late file: `orders_batch_late.csv` has an older version of 1002 (`updated_at` 20
 
 ## AI
 
-Used Claude in chat for the whole day. It gave me the batch CSVs, explained both Data Factory errors (firewall IP, `VARCHAR` with no length) and the Snowflake `CUSTOMER_ID` load error, and wrote the corrected MERGE, the proof queries, the Time Travel comparison and the late file MERGE after I asked for them. My own first MERGE had the right idea (join on `order_id`, update only on change, insert new) but wouldn't run. I ran everything myself in Azure and Snowflake and checked the counts against the expected results. 
+I wrote all the queries myself and ran them in Azure and Snowflake. When a query failed or the output didn't match what I expected, I gave my query to Claude (in chat), it pointed out what was wrong, and I fixed it and ran it again.
+
+- **MERGE**: my first version had the right idea (join on `order_id`, update only on change, insert new) but wouldn't run. Claude pointed out the `;` after every clause, that the insert inside a MERGE is `INSERT (cols) VALUES (s.cols)` and not `INSERT INTO ... SELECT`, and that I was only comparing `amount`. I fixed those, and switched `!=` to `IS DISTINCT FROM` after it explained the NULL problem
+- **Late file**: when my MERGE put 1002 back to 120.00, it suggested comparing `updated_at`, so I changed the matched condition to only update on a newer row
+- **Errors**: it explained the two Data Factory errors (firewall IP, `VARCHAR` with no length) and the Snowflake `CUSTOMER_ID` load error
+- **Test data**: it generated the three small batch CSVs
+
+I checked every result against the expected counts myself.
 
 ## Reflection: what would break if my load was not idempotent
 
