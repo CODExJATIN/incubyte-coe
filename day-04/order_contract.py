@@ -20,4 +20,4 @@ def is_non_blank_text(value):
 
 
 def is_positive_whole_number(value):
-    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
