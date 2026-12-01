@@ -14,6 +14,7 @@ def test_splits_an_order_into_an_order_row_and_line_rows_linked_by_order_id():
         "order_id": "1001",
         "customer.name": "Asha",
         "customer.email": "asha@example.com",
+        "channel": None,
     }
     assert line_rows == [{"order_id": "1001", "sku": "A1", "qty": 2}]
 
@@ -27,7 +28,7 @@ def test_fills_a_missing_order_field_with_null():
 
     order_row, _ = split_order(order)
 
-    assert order_row == {"order_id": "1002", "customer.name": "Ravi", "customer.email": None}
+    assert order_row == {"order_id": "1002", "customer.name": "Ravi", "customer.email": None, "channel": None}
 
 
 def test_ignores_an_unexpected_new_order_field():
@@ -44,6 +45,7 @@ def test_ignores_an_unexpected_new_order_field():
         "order_id": "1003",
         "customer.name": "Meera",
         "customer.email": "meera@example.com",
+        "channel": None,
     }
 
 
@@ -72,6 +74,7 @@ def test_keeps_an_order_with_an_empty_items_array_and_gives_it_no_lines():
         "order_id": "1005",
         "customer.name": "Zoya",
         "customer.email": "zoya@example.com",
+        "channel": None,
     }
     assert line_rows == []
 
@@ -100,3 +103,11 @@ def test_skips_a_line_that_is_not_an_object_and_keeps_the_rest():
     _, line_rows = split_order(order)
 
     assert line_rows == [{"order_id": "1008", "sku": "E5", "qty": 1}]
+
+
+def test_keeps_the_channel_of_an_order():
+    order = {"order_id": "1003", "channel": "mobile", "items": []}
+
+    order_row, _ = split_order(order)
+
+    assert order_row["channel"] == "mobile"

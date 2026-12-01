@@ -1,6 +1,6 @@
 from flatten_json import build_row, flatten
 
-ORDER_COLUMNS = ["order_id", "customer.name", "customer.email"]
+ORDER_COLUMNS = ["order_id", "customer.name", "customer.email", "channel"]
 LINE_COLUMNS = ["order_id", "sku", "qty"]
 
 

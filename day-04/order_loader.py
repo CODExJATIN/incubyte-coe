@@ -1,9 +1,10 @@
 import json
 
+from order_contract import check_contract
 from order_splitter import split_order
 from table_loader import load_table
 
-ORDER_TYPES = {"order_id": "VARCHAR", "customer.name": "VARCHAR", "customer.email": "VARCHAR"}
+ORDER_TYPES = {"order_id": "VARCHAR", "customer.name": "VARCHAR", "customer.email": "VARCHAR", "channel": "VARCHAR"}
 LINE_TYPES = {"order_id": "VARCHAR", "sku": "VARCHAR", "qty": "INTEGER"}
 
 
@@ -21,11 +22,22 @@ def load_orders(connection, orders):
         line_rows.extend(lines)
     load_table(connection, "orders", order_rows, ORDER_TYPES)
     load_table(connection, "order_lines", line_rows, LINE_TYPES)
+    lines_read = sum(len(order.get("items") or []) for order in orders)
+    return {
+        "orders_read": len(orders),
+        "orders_loaded": len(order_rows),
+        "orders_skipped": len(orders) - len(order_rows),
+        "lines_read": lines_read,
+        "lines_loaded": len(line_rows),
+        "lines_skipped": lines_read - len(line_rows),
+    }
 
 
 def load_orders_file(connection, path):
     with open(path) as file:
-        load_orders(connection, json.load(file))
+        orders = json.load(file)
+    check_contract(orders)
+    return load_orders(connection, orders)
 
 
 def reconcile(connection):
