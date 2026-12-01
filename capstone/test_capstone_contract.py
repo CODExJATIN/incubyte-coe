@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from capstone_contract import ContractViolation, check_contract
@@ -52,3 +55,39 @@ def test_rejects_a_status_that_is_not_an_accepted_value(status):
 
     with pytest.raises(ContractViolation, match="order 2001.*status"):
         check_contract([order])
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param(None, id="null-line"),
+        pytest.param("junk", id="text-line"),
+        pytest.param({"qty": 1, "price": 250.0}, id="no-sku"),
+        pytest.param({"sku": "  ", "qty": 1, "price": 250.0}, id="blank-sku"),
+        pytest.param({"sku": "A1", "qty": "two", "price": 250.0}, id="text-qty"),
+        pytest.param({"sku": "A1", "qty": 2.5, "price": 250.0}, id="decimal-qty"),
+        pytest.param({"sku": "A1", "qty": 0, "price": 250.0}, id="zero-qty"),
+        pytest.param({"sku": "A1", "qty": True, "price": 250.0}, id="boolean-qty"),
+        pytest.param({"sku": "A1", "qty": 1, "price": "250"}, id="text-price"),
+        pytest.param({"sku": "A1", "qty": 1, "price": -1.0}, id="negative-price"),
+        pytest.param({"sku": "A1", "qty": 1, "price": None}, id="null-price"),
+        pytest.param({"sku": "A1", "qty": 1, "price": True}, id="boolean-price"),
+    ],
+)
+def test_rejects_a_line_that_breaks_the_contract(line):
+    order = {
+        "order_id": 2001,
+        "placed_at": "2026-11-20T09:10:00Z",
+        "updated_at": "2026-11-20T09:10:00Z",
+        "status": "placed",
+        "items": [{"sku": "B7", "qty": 1, "price": 3499.0}, line],
+    }
+
+    with pytest.raises(ContractViolation, match="order 2001: line 2"):
+        check_contract([order])
+
+
+@pytest.mark.parametrize("file_name", ["orders_batch1.json", "orders_batch2.json"])
+def test_accepts_the_real_batch_files(file_name):
+    with open(Path(__file__).parent / file_name) as file:
+        check_contract(json.load(file))
