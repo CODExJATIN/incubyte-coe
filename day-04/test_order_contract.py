@@ -37,3 +37,17 @@ def test_rejects_a_quantity_that_is_not_an_integer(bad_qty):
 
     with pytest.raises(ContractViolation, match="order 1003.*qty"):
         check_contract(orders)
+
+
+@pytest.mark.parametrize(
+    "bad_qty",
+    [
+        pytest.param(0, id="zero"),
+        pytest.param(-1, id="negative"),
+    ],
+)
+def test_rejects_a_quantity_below_one(bad_qty):
+    orders = [{"order_id": "1003", "items": [{"sku": "C2", "qty": bad_qty}]}]
+
+    with pytest.raises(ContractViolation, match="order 1003.*qty"):
+        check_contract(orders)
