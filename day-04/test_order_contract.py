@@ -89,3 +89,18 @@ def test_rejects_a_line_with_no_qty():
 
     with pytest.raises(ContractViolation, match="order 1003.*qty"):
         check_contract(orders)
+
+
+@pytest.mark.parametrize(
+    "bad_line",
+    [
+        pytest.param(None, id="null-line"),
+        pytest.param("junk", id="text-line"),
+        pytest.param(["E5", 1], id="list-line"),
+    ],
+)
+def test_rejects_a_line_that_is_not_an_object(bad_line):
+    orders = [{"order_id": "1008", "items": [{"sku": "E5", "qty": 1}, bad_line]}]
+
+    with pytest.raises(ContractViolation, match="order 1008.*line 2"):
+        check_contract(orders)
