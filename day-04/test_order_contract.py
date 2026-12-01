@@ -51,3 +51,20 @@ def test_rejects_a_quantity_below_one(bad_qty):
 
     with pytest.raises(ContractViolation, match="order 1003.*qty"):
         check_contract(orders)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param({"qty": 1}, id="no-sku"),
+        pytest.param({"sku": None, "qty": 1}, id="null-sku"),
+        pytest.param({"sku": "", "qty": 1}, id="empty-sku"),
+        pytest.param({"sku": "   ", "qty": 1}, id="blank-sku"),
+        pytest.param({"sku": 42, "qty": 1}, id="number-sku"),
+    ],
+)
+def test_rejects_a_line_without_a_text_sku(line):
+    orders = [{"order_id": "1003", "items": [line]}]
+
+    with pytest.raises(ContractViolation, match="order 1003.*sku"):
+        check_contract(orders)
