@@ -1,5 +1,6 @@
 import json
 
+from order_contract import check_contract
 from order_splitter import split_order
 from table_loader import load_table
 
@@ -25,7 +26,9 @@ def load_orders(connection, orders):
 
 def load_orders_file(connection, path):
     with open(path) as file:
-        load_orders(connection, json.load(file))
+        orders = json.load(file)
+    check_contract(orders)
+    load_orders(connection, orders)
 
 
 def reconcile(connection):

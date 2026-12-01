@@ -3,6 +3,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
+from order_contract import ContractViolation
 from order_loader import load_orders, load_orders_file, reconcile
 
 
@@ -92,3 +93,16 @@ def test_keeps_only_the_first_order_when_an_order_id_repeats(db):
 
     assert reconcile(db) == {"orders": 1, "orders_after_join": 1, "lines": 1, "lines_after_join": 1}
     assert db.execute("select sku from order_lines").fetchall() == [("A1",)]
+
+
+def test_loads_nothing_when_the_file_breaks_the_contract(db, tmp_path):
+    path = tmp_path / "orders.json"
+    path.write_text(
+        '[{"order_id": "1001", "items": [{"sku": "A1", "qty": 2}]},'
+        ' {"order_id": "1003", "items": [{"sku": "C2", "qty": "two"}]}]'
+    )
+
+    with pytest.raises(ContractViolation, match="order 1003.*qty"):
+        load_orders_file(db, path)
+
+    assert db.execute("select count(*) from information_schema.tables").fetchone()[0] == 0
