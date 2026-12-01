@@ -124,3 +124,16 @@ SELECT V:order_id::INT AS order_id,
          ELSE 'has value'
        END AS discount_state
 FROM RAW_ORDERS;
+
+SELECT * FROM ORDERS;
+
+UPDATE ORDERS SET status = 'delivered';
+
+SELECT * FROM ORDERS AT(OFFSET => -60*10);
+
+UPDATE ORDERS AS target
+SET target.status = source.status
+FROM ORDERS AT(OFFSET => -60*10) AS source
+WHERE target.ORDER_ID = source.ORDER_ID;
+
+SELECT * FROM ORDERS;
