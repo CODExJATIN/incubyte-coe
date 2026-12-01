@@ -1,9 +1,12 @@
 import json
 
+from capstone_contract import check_contract
+
 
 def load_batch_file(connection, path):
     with open(path) as file:
         orders = json.load(file)
+    check_contract(orders)
     create_tables(connection)
     stage_batch(connection, orders)
     connection.execute(
