@@ -21,3 +21,19 @@ def test_rejects_a_quantity_that_is_not_a_whole_number():
 )
 def test_accepts_an_order_that_keeps_to_the_contract(order):
     check_contract([order])
+
+
+@pytest.mark.parametrize(
+    "bad_qty",
+    [
+        pytest.param("two", id="text"),
+        pytest.param(2.7, id="decimal"),
+        pytest.param(True, id="boolean"),
+        pytest.param(None, id="null"),
+    ],
+)
+def test_rejects_a_quantity_that_is_not_an_integer(bad_qty):
+    orders = [{"order_id": "1003", "items": [{"sku": "C2", "qty": bad_qty}]}]
+
+    with pytest.raises(ContractViolation, match="order 1003.*qty"):
+        check_contract(orders)
