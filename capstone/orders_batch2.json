@@ -1,0 +1,53 @@
+[
+  {
+    "order_id": 2002,
+    "placed_at": "2026-11-20T15:30:00Z",
+    "updated_at": "2026-11-20T15:30:00Z",
+    "status": "shipped",
+    "customer": {"id": "C102", "name": "Ravi", "city": "Mumbai"},
+    "items": [
+      {"sku": "C2", "name": "USB-C Hub", "qty": 1, "price": 1299.0}
+    ]
+  },
+  {
+    "order_id": 2003,
+    "placed_at": "2026-11-21T11:00:00Z",
+    "updated_at": "2026-11-23T08:00:00Z",
+    "status": "cancelled",
+    "customer": {"id": "C103", "name": "Meera", "city": "Bengaluru"},
+    "items": [
+      {"sku": "D4", "name": "27 inch Monitor", "qty": 1, "price": 12999.0}
+    ]
+  },
+  {
+    "order_id": 2005,
+    "placed_at": "2026-11-22T10:20:00Z",
+    "updated_at": "2026-11-23T12:00:00Z",
+    "status": "delivered",
+    "customer": {"id": "C104", "name": "Karan", "city": "Delhi"},
+    "items": [
+      {"sku": "F6", "name": "Webcam", "qty": 2, "price": 2199.0}
+    ]
+  },
+  {
+    "order_id": 2007,
+    "placed_at": "2026-11-23T09:30:00Z",
+    "updated_at": "2026-11-23T09:30:00Z",
+    "status": "placed",
+    "customer": {"id": "C102", "name": "Ravi", "city": "Mumbai"},
+    "items": [
+      {"sku": "A1", "name": "Wireless Mouse", "qty": 3, "price": 250.0},
+      {"sku": "G8", "name": "HDMI Cable", "qty": 2, "price": 349.0}
+    ]
+  },
+  {
+    "order_id": 2008,
+    "placed_at": "2026-11-23T16:15:00Z",
+    "updated_at": "2026-11-23T16:15:00Z",
+    "status": "placed",
+    "customer": {"id": "C106", "name": "Arjun", "city": "Hyderabad"},
+    "items": [
+      {"sku": "B7", "name": "Mechanical Keyboard", "qty": 1, "price": 3499.0}
+    ]
+  }
+]
